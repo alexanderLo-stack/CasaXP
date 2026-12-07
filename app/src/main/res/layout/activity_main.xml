@@ -69,6 +69,7 @@
         <!-- Botón ingresar -->
         <Button
             android:id="@+id/btnIngresar"
+            android:onClick="ingresar"
             android:backgroundTint="@color/primario"
             android:textColor="@android:color/white"
             android:layout_width="match_parent"
@@ -79,6 +80,7 @@
         <!-- Botón registro -->
         <Button
             android:id="@+id/btnRegistrarse"
+            android:onClick="abrirRegistro"
             android:backgroundTint="@color/secundario"
             android:textColor="@android:color/white"
             android:layout_width="match_parent"

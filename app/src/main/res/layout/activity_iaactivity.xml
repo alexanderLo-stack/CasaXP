@@ -13,6 +13,21 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Cerrar asistente IA -->
+        <Button
+            android:id="@+id/btnCerrarIA"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:text="X"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:contentDescription="Cerrar asistente"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/primario"
+            android:onClick="cerrarIA" />
+
+
         <!-- Titulo -->
         <TextView
             android:id="@+id/txtIATitulo"
@@ -66,7 +81,8 @@
             android:layout_marginTop="20dp"
             android:backgroundTint="@color/primario"
             android:text="@string/ia_boton"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:onClick="preguntarIA" />
 
         <!-- Tarjeta de respuesta -->
         <LinearLayout

@@ -1,4 +1,5 @@
 <resources>
+    <string name="error_nombre_vacio">Debes ingresar tu nombre de usuario</string>
     <string name="app_name">CasaXP</string>
     <string name="login_titulo">Bienvenido a CasaXP</string>
     <string name="login_subtitulo">¡Convierte tus tareas en aventuras!</string>
@@ -20,6 +21,9 @@
 
     <string name="registro_terminos">Acepto los términos y condiciones</string>
     <string name="registro_crear">Crear mi cuenta</string>
+
+    <string name="registro_volver_login">¿Ya tienes cuenta? Iniciar sesión</string>
+
 
 
     <!-- Pantalla principal CasaXP -->
@@ -95,6 +99,13 @@
 
 
     <string name="lista_ia">Asistente IA</string>
+
+    <string name="error_correo_vacio">Debes ingresar tu correo electrónico</string>
+    <string name="error_correo_invalido">Ingresa un correo electrónico válido</string>
+
+    <string name="error_clave_corta">La contraseña debe tener al menos 6 caracteres</string>
+
+    <string name="error_claves_distintas">Las contraseñas no coinciden</string>
 
 
 </resources>

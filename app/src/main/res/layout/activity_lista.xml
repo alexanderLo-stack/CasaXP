@@ -1,23 +1,39 @@
-
-<ScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
+    android:orientation="vertical"
     android:background="@color/fondo">
 
-    <LinearLayout
+
+<LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
+
+        <!-- Boton cerrar sesion -->
+        <Button
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:minWidth="110dp"
+            android:text="Cerrar sesión"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:contentDescription="Cerrar sesión"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/primario"
+            android:onClick="cerrarSesion" />
 
         <!-- Titulo principal -->
         <TextView
             android:id="@+id/txtListaTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="@string/lista_titulo"
             android:textColor="@color/texto_principal"
             android:textSize="28sp"
@@ -31,7 +47,8 @@
             android:layout_marginTop="12dp"
             android:backgroundTint="@color/primario"
             android:text="@string/lista_ia"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:onClick="abrirIA" />
 
         <!-- Estadisticas -->
         <LinearLayout
@@ -101,7 +118,7 @@
 
         </LinearLayout>
 
-        <!-- Desafios -->
+        <!-- Titulo de desafios -->
         <TextView
             android:id="@+id/txtDesafios"
             android:layout_width="match_parent"
@@ -112,115 +129,31 @@
             android:textSize="21sp"
             android:textStyle="bold" />
 
-        <!-- Primera tarea -->
-        <LinearLayout
-            android:id="@+id/tarjetaTarea1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@color/fondo_tarjeta"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground">
+        <!-- RecyclerView: lista dinamica de tareas -->
 
-            <TextView
-                android:id="@+id/txtTarea1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/tarea_1"
-                android:textColor="@color/texto_principal"
-                android:textSize="18sp"
-                android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/txtTarea1Info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/tarea_1_info"
-                android:textColor="@color/primario"
-                android:textSize="14sp" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerTareas"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:nestedScrollingEnabled="true" />
 
-        </LinearLayout>
 
-        <!-- Segunda tarea -->
-        <LinearLayout
-            android:id="@+id/tarjetaTarea2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@color/fondo_tarjeta"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground">
 
-            <TextView
-                android:id="@+id/txtTarea2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/tarea_2"
-                android:textColor="@color/texto_principal"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtTarea2Info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/tarea_2_info"
-                android:textColor="@color/primario"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-
-        <!-- Tercera tarea -->
-        <LinearLayout
-            android:id="@+id/tarjetaTarea3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@color/fondo_tarjeta"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground">
-
-            <TextView
-                android:id="@+id/txtTarea3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/tarea_3"
-                android:textColor="@color/texto_principal"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtTarea3Info"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/tarea_3_info"
-                android:textColor="@color/primario"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-
-        <!-- Agregar tarea -->
+    <!-- Boton agregar tarea -->
         <Button
             android:id="@+id/btnAgregarTarea"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginTop="30dp"
             android:backgroundTint="@color/primario"
             android:text="@string/lista_agregar"
-            android:textColor="@android:color/white" />
+            android:textColor="@android:color/white"
+            android:onClick="abrirAgregar" />
 
     </LinearLayout>
 
-</ScrollView>
+</LinearLayout>

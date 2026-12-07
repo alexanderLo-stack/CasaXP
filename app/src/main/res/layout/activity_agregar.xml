@@ -67,6 +67,23 @@
             android:hint="@string/agregar_tiempo"
             android:inputType="number" />
 
+        <!-- Categoria de la tarea -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Categoría de la tarea"
+            android:textColor="@color/texto_principal"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spnCategoriaTarea"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp" />
+
+
         <!-- Título de prioridad -->
         <TextView
             android:id="@+id/txtPrioridad"
@@ -141,15 +158,40 @@
 
         </LinearLayout>
 
+        <!-- Buscar tarea -->
+        <Button
+            android:id="@+id/btnBuscarTarea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="@color/secundario"
+            android:text="Buscar"
+            android:textColor="@android:color/white"
+            android:onClick="buscarTarea" />
+
+
         <!-- Guardar tarea -->
         <Button
             android:id="@+id/btnGuardarTarea"
+            android:onClick="guardarTarea"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="30dp"
             android:backgroundTint="@color/primario"
             android:text="@string/agregar_guardar"
             android:textColor="@android:color/white" />
+
+        <!-- Volver a la lista -->
+        <Button
+            android:id="@+id/btnVolverAgregar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/primario"
+            android:text="Volver a mis tareas"
+            android:textColor="@android:color/white"
+            android:onClick="volverLista" />
+
 
     </LinearLayout>
 

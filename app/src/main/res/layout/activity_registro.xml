@@ -125,12 +125,26 @@
         <!-- Crear cuenta -->
         <Button
             android:id="@+id/btnCrearCuenta"
+            android:onClick="validarRegistro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="25dp"
             android:backgroundTint="@color/primario"
             android:text="@string/registro_crear"
             android:textColor="@android:color/white" />
+        <TextView
+            android:id="@+id/txtVolverLogin"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/registro_volver_login"
+            android:textColor="@color/primario"
+            android:textSize="15sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:onClick="volverLogin" />
+3
 
     </LinearLayout>
 

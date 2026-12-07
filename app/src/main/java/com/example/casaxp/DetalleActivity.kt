@@ -1,20 +1,55 @@
+
 package com.example.casaxp
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 class DetalleActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContentView(R.layout.activity_detalle)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+
+        // Recibir datos enviados desde ListaActivity
+        val nombre = intent.getStringExtra("nombreTarea")
+            ?: "Sin tarea seleccionada"
+
+        val integrante = intent.getStringExtra("integranteTarea")
+            ?: "Sin responsable"
+
+        val vecesHecha = intent.getIntExtra(
+            "vecesHecha",
+            0
+        )
+
+        // Conectar los TextView del diseño
+        val txtNombre = findViewById<TextView>(
+            R.id.txtDetalleNombre
+        )
+
+        val txtIntegrante = findViewById<TextView>(
+            R.id.txtDetalleIntegrante
+        )
+
+        val txtVeces = findViewById<TextView>(
+            R.id.txtDetalleVeces
+        )
+
+        // Mostrar información real
+        txtNombre.text = nombre
+
+        txtIntegrante.text =
+            "Responsable: $integrante"
+
+        txtVeces.text =
+            "Veces completada: $vecesHecha"
+    }
+
+    // Regresar a la lista
+    fun volverLista(view: View) {
+        finish()
     }
 }

@@ -43,15 +43,12 @@ class RegistroActivity : AppCompatActivity() {
         }
     }
 
-    // Volver a la pantalla de Login
     fun volverLogin(view: View) {
         finish()
     }
 
-    // Validar el formulario y registrar en Firebase
     fun validarRegistro(view: View) {
 
-        // Obtener los campos
         val edtUsuario = findViewById<EditText>(
             R.id.edtRegistroUsuario
         )
@@ -76,13 +73,12 @@ class RegistroActivity : AppCompatActivity() {
             R.id.rgObjetivo
         )
 
-        // Leer los datos
         val nombre = edtUsuario.text.toString().trim()
         val correo = edtCorreo.text.toString().trim()
         val contrasena = edtContrasena.text.toString()
         val confirmar = edtConfirmar.text.toString()
 
-        // VALIDACION 1: Nombre
+        // Validar nombre
         if (nombre.isEmpty()) {
             edtUsuario.error = getString(
                 R.string.error_nombre_vacio
@@ -91,7 +87,7 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // VALIDACION 2: Correo vacío
+        // Validar correo
         if (correo.isEmpty()) {
             edtCorreo.error = getString(
                 R.string.error_correo_vacio
@@ -100,7 +96,6 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // VALIDACION 3: Correo inválido
         if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
             edtCorreo.error = getString(
                 R.string.error_correo_invalido
@@ -109,7 +104,7 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // VALIDACION 4: Contraseña corta
+        // Validar contraseña
         if (contrasena.length < 6) {
             edtContrasena.error = getString(
                 R.string.error_clave_corta
@@ -118,7 +113,6 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // VALIDACION 5: Contraseñas diferentes
         if (contrasena != confirmar) {
             edtConfirmar.error = getString(
                 R.string.error_claves_distintas
@@ -127,7 +121,7 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // VALIDACION 6: Términos y condiciones
+        // Validar términos
         if (!chkTerminos.isChecked) {
             Toast.makeText(
                 this,
@@ -137,27 +131,27 @@ class RegistroActivity : AppCompatActivity() {
             return
         }
 
-        // Leer el objetivo seleccionado
+        // Validar RadioGroup
         val objetivoId = rgObjetivo.checkedRadioButtonId
 
-        val objetivo = if (objetivoId != -1) {
-            findViewById<RadioButton>(objetivoId)
-                .text.toString()
-        } else {
-            "Sin objetivo seleccionado"
+        if (objetivoId == -1) {
+            Toast.makeText(
+                this,
+                "Selecciona un objetivo",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
         }
 
-        // REGISTRO REAL CON FIREBASE
+        // Obtener el texto de la opción seleccionada
+        val objetivo = findViewById<RadioButton>(
+            objetivoId
+        ).text.toString()
+
+        // Registrar cuenta en Firebase
         val auth = FirebaseAuth.getInstance()
 
-        // Evitar que se presione dos veces
         view.isEnabled = false
-
-        Toast.makeText(
-            this,
-            "Registrando cuenta...",
-            Toast.LENGTH_SHORT
-        ).show()
 
         auth.createUserWithEmailAndPassword(
             correo,
@@ -168,17 +162,15 @@ class RegistroActivity : AppCompatActivity() {
 
             if (task.isSuccessful) {
 
-                // Firebase creó la cuenta
+                // Mostrar nombre y opción del RadioGroup
                 Toast.makeText(
                     this,
-                    "Cuenta creada correctamente. Ya puedes iniciar sesión.",
+                    "Registro: $nombre | Objetivo: $objetivo",
                     Toast.LENGTH_LONG
                 ).show()
 
-                // La evaluación exige regresar sin sesión activa
+                // Volver al Login sin sesión activa
                 auth.signOut()
-
-                // Regresar al Login
                 finish()
 
             } else {
@@ -196,7 +188,9 @@ class RegistroActivity : AppCompatActivity() {
 
                     Toast.makeText(
                         this,
-                        "Error al registrar: ${error?.localizedMessage ?: "Error desconocido"}",
+                        "Error al registrar: " +
+                                (error?.localizedMessage
+                                    ?: "Error desconocido"),
                         Toast.LENGTH_LONG
                     ).show()
                 }

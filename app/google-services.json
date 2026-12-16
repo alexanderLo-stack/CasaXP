@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "236709396236",
+    "project_id": "casaxp-6dab3",
+    "storage_bucket": "casaxp-6dab3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:236709396236:android:2cb9b56c224244f1865329",
+        "android_client_info": {
+          "package_name": "com.example.casaxp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWfRuFhXD4IaWf8tNsuODr5B6043CT3_k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

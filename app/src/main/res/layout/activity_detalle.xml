@@ -74,6 +74,19 @@
             android:backgroundTint="@color/primario"
             android:onClick="volverLista" />
 
+
+        <!-- Eliminar tarea de Firestore -->
+        <Button
+            android:id="@+id/btnEliminarTarea"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="Eliminar tarea"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/primario"
+            android:onClick="eliminarTarea" />
+
+
     </LinearLayout>
 
 </ScrollView>

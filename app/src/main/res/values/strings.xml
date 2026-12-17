@@ -108,4 +108,19 @@
     <string name="error_claves_distintas">Las contraseñas no coinciden</string>
 
 
+    <!-- Evaluación Sumativa 3: Gemini -->
+
+    <string name="es3_modelo_ia" translatable="false">gemini-3.5-flash-lite</string>
+
+    <string name="es3_prompt_ia" translatable="false">Eres el asistente de CasaXP. Responde en español, de forma clara, respetuosa y sin formato Markdown. Debes ayudar a repartir las tareas domésticas de forma justa. Utiliza exclusivamente los registros proporcionados; no inventes tareas ni integrantes. No incluyas credenciales ni identificadores de usuario. Solicitud: %1$s\n\nTareas registradas:\n%2$s</string>
+
+    <string name="es3_leyendo">Leyendo las tareas de Firestore...</string>
+
+    <string name="es3_pensando">Gemini está organizando las tareas...</string>
+
+    <string name="es3_sin_tareas">Primero debes agregar tareas para que el asistente pueda trabajar con ellas.</string>
+
+    <string name="es3_error">No fue posible completar la consulta. Comprueba tu conexión e inténtalo nuevamente.</string>
+
+
 </resources>

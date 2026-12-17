@@ -44,6 +44,18 @@
             android:hint="@string/agregar_nombre"
             android:inputType="textCapSentences" />
 
+
+        <!-- Integrante responsable de la tarea -->
+        <EditText
+            android:id="@+id/edtIntegranteTarea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:minHeight="48dp"
+            android:hint="Integrante responsable"
+            android:inputType="textPersonName" />
+
+
         <!-- Descripción -->
         <EditText
             android:id="@+id/edtDescripcionTarea"

@@ -9,10 +9,13 @@ import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class AgregarActivity : AppCompatActivity() {
 
     private lateinit var edtNombre: EditText
+    private lateinit var edtIntegrante: EditText
     private lateinit var edtDescripcion: EditText
     private lateinit var edtTiempo: EditText
     private lateinit var spinnerCategoria: Spinner
@@ -22,6 +25,7 @@ class AgregarActivity : AppCompatActivity() {
         setContentView(R.layout.activity_agregar)
 
         edtNombre = findViewById(R.id.edtNombreTarea)
+        edtIntegrante = findViewById(R.id.edtIntegranteTarea)
         edtDescripcion = findViewById(R.id.edtDescripcionTarea)
         edtTiempo = findViewById(R.id.edtTiempoObjetivo)
         spinnerCategoria = findViewById(R.id.spnCategoriaTarea)
@@ -51,78 +55,96 @@ class AgregarActivity : AppCompatActivity() {
         val nombre = edtNombre.text.toString().trim()
 
         if (nombre.isEmpty()) {
-            edtNombre.error = "Ingresa el nombre de una tarea"
+            edtNombre.error = "Ingresa el nombre"
             edtNombre.requestFocus()
             return
         }
 
-        val categoria = spinnerCategoria.selectedItem.toString()
-
         Toast.makeText(
             this,
-            "Búsqueda: $nombre | Categoría: $categoria",
+            "Búsqueda: $nombre | Categoría: " +
+                    spinnerCategoria.selectedItem.toString(),
             Toast.LENGTH_LONG
         ).show()
     }
 
     fun guardarTarea(view: View) {
+
         val nombre = edtNombre.text.toString().trim()
+        val integrante = edtIntegrante.text.toString().trim()
         val descripcion = edtDescripcion.text.toString().trim()
         val tiempo = edtTiempo.text.toString().trim().toIntOrNull()
 
         if (nombre.isEmpty()) {
-            edtNombre.error = "El nombre es obligatorio"
+            edtNombre.error = "Ingresa el nombre"
             edtNombre.requestFocus()
             return
         }
 
+        if (integrante.isEmpty()) {
+            edtIntegrante.error = "Ingresa el integrante"
+            edtIntegrante.requestFocus()
+            return
+        }
+
         if (descripcion.isEmpty()) {
-            edtDescripcion.error = "Ingresa una descripción"
+            edtDescripcion.error = "Ingresa la descripción"
             edtDescripcion.requestFocus()
             return
         }
 
         if (tiempo == null || tiempo <= 0) {
-            edtTiempo.error = "Ingresa un tiempo válido"
+            edtTiempo.error = "Ingresa minutos válidos"
             edtTiempo.requestFocus()
             return
         }
 
-        val categoria = spinnerCategoria.selectedItem.toString()
+        val usuario = FirebaseAuth.getInstance().currentUser
 
-        val prioridad = when (
-            findViewById<RadioGroup>(R.id.rgPrioridad)
-                .checkedRadioButtonId
-        ) {
-            R.id.rbPrioridadBaja -> "Baja"
-            R.id.rbPrioridadAlta -> "Alta"
-            else -> "Media"
+        if (usuario == null) {
+            Toast.makeText(
+                this,
+                "Debes iniciar sesión",
+                Toast.LENGTH_LONG
+            ).show()
+            return
         }
 
-        val guardado = AlmacenTareas.agregar(
-            this,
-            Tarea(
-                nombre = nombre,
-                integrante = "Yo",
-                vecesHecha = 0
-            )
+        val datos = hashMapOf(
+            "nombre" to nombre,
+            "integrante" to integrante,
+            "vecesHecha" to 0L
         )
 
-        if (guardado) {
-            Toast.makeText(
-                this,
-                "Guardada: $nombre ($categoria, $prioridad)",
-                Toast.LENGTH_LONG
-            ).show()
+        view.isEnabled = false
 
-            finish()
-        } else {
-            Toast.makeText(
-                this,
-                "Error: no se pudo guardar la tarea",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        FirebaseFirestore.getInstance()
+            .collection("usuarios")
+            .document(usuario.uid)
+            .collection("tareas")
+            .add(datos)
+            .addOnCompleteListener(this) { resultado ->
+
+                view.isEnabled = true
+
+                if (resultado.isSuccessful) {
+                    Toast.makeText(
+                        this,
+                        "Tarea guardada en Firestore",
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                    finish()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Error: " +
+                                (resultado.exception?.localizedMessage
+                                    ?: "No se pudo guardar"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
     }
 
     fun volverLista(view: View) {

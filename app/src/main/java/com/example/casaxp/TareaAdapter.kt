@@ -6,14 +6,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class TareaAdapter(
     private val tareas: List<Tarea>,
     private val alSeleccionar: (Tarea) -> Unit
 ) : RecyclerView.Adapter<TareaAdapter.TareaViewHolder>() {
 
-    // Representa una tarjeta de tarea
     class TareaViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
 
@@ -30,7 +32,6 @@ class TareaAdapter(
             itemView.findViewById(R.id.btnSumarTarea)
     }
 
-    // Crear la tarjeta visual
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -42,7 +43,6 @@ class TareaAdapter(
         return TareaViewHolder(vista)
     }
 
-    // Mostrar los datos de cada tarea
     override fun onBindViewHolder(
         holder: TareaViewHolder,
         position: Int
@@ -58,22 +58,83 @@ class TareaAdapter(
         holder.txtVeces.text =
             "Veces completada: ${tarea.vecesHecha}"
 
-        // Incrementar solo esta tarea
-        holder.btnSumar.setOnClickListener {
-
-            tarea.vecesHecha += 1
-
-            holder.txtVeces.text =
-                "Veces completada: ${tarea.vecesHecha}"
-        }
+        holder.btnSumar.isEnabled = true
 
         // Abrir el detalle de la tarea seleccionada
         holder.itemView.setOnClickListener {
             alSeleccionar(tarea)
         }
+
+        // Actualizar el contador en Firestore
+        holder.btnSumar.setOnClickListener {
+
+            val contexto = holder.itemView.context
+
+            val usuario =
+                FirebaseAuth.getInstance().currentUser
+
+            if (usuario == null) {
+                Toast.makeText(
+                    contexto,
+                    "Debes iniciar sesión",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            if (tarea.id.isBlank()) {
+                Toast.makeText(
+                    contexto,
+                    "La tarea no tiene ID de Firestore",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setOnClickListener
+            }
+
+            val nuevoValor = tarea.vecesHecha + 1
+
+            // Evitar pulsaciones duplicadas durante el guardado
+            holder.btnSumar.isEnabled = false
+
+            FirebaseFirestore.getInstance()
+                .collection("usuarios")
+                .document(usuario.uid)
+                .collection("tareas")
+                .document(tarea.id)
+                .update("vecesHecha", nuevoValor.toLong())
+                .addOnCompleteListener { resultado ->
+
+                    if (resultado.isSuccessful) {
+
+                        // Actualizar el objeto local
+                        tarea.vecesHecha = nuevoValor
+
+                        // Actualizar la fila correspondiente
+                        val indice = tareas.indexOfFirst {
+                            it === tarea
+                        }
+
+                        if (indice != -1) {
+                            notifyItemChanged(indice)
+                        }
+
+                    } else {
+
+                        holder.btnSumar.isEnabled = true
+
+                        Toast.makeText(
+                            contexto,
+                            "Error al actualizar: " +
+                                    (resultado.exception
+                                        ?.localizedMessage
+                                        ?: "Error desconocido"),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+        }
     }
 
-    // Cantidad de tareas
     override fun getItemCount(): Int {
         return tareas.size
     }

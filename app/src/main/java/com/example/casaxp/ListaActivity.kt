@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 
 class ListaActivity : AppCompatActivity() {
 
@@ -17,24 +18,33 @@ class ListaActivity : AppCompatActivity() {
     private lateinit var adaptador: TareaAdapter
     private lateinit var recyclerTareas: RecyclerView
 
-    private var esperandoNuevaTarea = false
-    private var cantidadAntesDeAgregar = 0
+    private val auth = FirebaseAuth.getInstance()
+    private val db = FirebaseFirestore.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_lista)
 
-        if (FirebaseAuth.getInstance().currentUser == null) {
+        if (auth.currentUser == null) {
             volverAlLogin()
             return
         }
 
         recyclerTareas = findViewById(R.id.recyclerTareas)
 
-        recyclerTareas.layoutManager = LinearLayoutManager(this)
+        recyclerTareas.layoutManager =
+            LinearLayoutManager(this)
 
         adaptador = TareaAdapter(tareas) { tarea ->
-            val intent = Intent(this, DetalleActivity::class.java)
+
+            val intent = Intent(
+                this,
+                DetalleActivity::class.java
+            )
+
+            // ID del documento para eliminarlo después
+            intent.putExtra("tareaId", tarea.id)
 
             intent.putExtra("nombreTarea", tarea.nombre)
             intent.putExtra("integranteTarea", tarea.integrante)
@@ -50,51 +60,72 @@ class ListaActivity : AppCompatActivity() {
         super.onResume()
 
         if (!::adaptador.isInitialized) return
-        if (FirebaseAuth.getInstance().currentUser == null) return
 
-        // Recuperar las tareas persistidas
-        val guardadas = AlmacenTareas.cargar(this)
-
-        tareas.clear()
-        tareas.addAll(guardadas)
-
-        adaptador.notifyDataSetChanged()
-
-        // Mostrar la última tarea al regresar de AgregarActivity
-        if (
-            esperandoNuevaTarea &&
-            tareas.size > cantidadAntesDeAgregar
-        ) {
-            recyclerTareas.post {
-                recyclerTareas.scrollToPosition(tareas.lastIndex)
-            }
-        }
-
-        esperandoNuevaTarea = false
-
-        Toast.makeText(
-            this,
-            "Tareas disponibles: ${adaptador.itemCount}",
-            Toast.LENGTH_SHORT
-        ).show()
+        cargarTareasFirestore()
     }
 
-    override fun onPause() {
-        if (
-            ::adaptador.isInitialized &&
-            FirebaseAuth.getInstance().currentUser != null
-        ) {
-            // Persistir las modificaciones del contador +1
-            AlmacenTareas.guardar(this, tareas)
+    private fun cargarTareasFirestore() {
+
+        val usuario = auth.currentUser
+
+        if (usuario == null) {
+            volverAlLogin()
+            return
         }
 
-        super.onPause()
+        db.collection("usuarios")
+            .document(usuario.uid)
+            .collection("tareas")
+            .orderBy("nombre")
+            .get()
+            .addOnCompleteListener(this) { resultado ->
+
+                if (resultado.isSuccessful) {
+
+                    tareas.clear()
+
+                    val documentos = resultado.result
+
+                    if (documentos != null) {
+                        for (documento in documentos) {
+
+                            val nuevaTarea = Tarea(
+                                id = documento.id,
+                                nombre = documento.getString("nombre")
+                                    ?: "",
+                                integrante = documento.getString("integrante")
+                                    ?: "",
+                                vecesHecha = documento
+                                    .getLong("vecesHecha")
+                                    ?.toInt() ?: 0
+                            )
+
+                            tareas.add(nuevaTarea)
+                        }
+                    }
+
+                    adaptador.notifyDataSetChanged()
+
+                    Toast.makeText(
+                        this,
+                        "Tareas en Firestore: ${tareas.size}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                } else {
+
+                    Toast.makeText(
+                        this,
+                        "Error al cargar: " +
+                                (resultado.exception?.localizedMessage
+                                    ?: "Error desconocido"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
     }
 
     fun abrirAgregar(view: View) {
-        cantidadAntesDeAgregar = tareas.size
-        esperandoNuevaTarea = true
-
         startActivity(
             Intent(this, AgregarActivity::class.java)
         )
@@ -107,15 +138,16 @@ class ListaActivity : AppCompatActivity() {
     }
 
     fun cerrarSesion(view: View) {
-        AlmacenTareas.guardar(this, tareas)
-
-        FirebaseAuth.getInstance().signOut()
-
+        auth.signOut()
         volverAlLogin()
     }
 
     private fun volverAlLogin() {
-        val intent = Intent(this, MainActivity::class.java)
+
+        val intent = Intent(
+            this,
+            MainActivity::class.java
+        )
 
         intent.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or

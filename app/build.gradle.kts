@@ -62,6 +62,9 @@ dependencies {
 
 dependencies {
 
+
+    implementation("com.google.firebase:firebase-firestore")
+
     // Conserva las dependencias AndroidX existentes
 
     // Firebase: mantener la BoM que ya funciona en CasaXP
